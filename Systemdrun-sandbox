@@ -1,0 +1,53 @@
+#!/usr/bin/bash
+APP=$1
+SANDBOXING_OPTION=$2
+SANDBOX_DIR=$HOME/container_homes/theSandbox
+
+# set the shared folder
+if [[ -d $HOME/Public ]]; then
+  SHARED_DIR=$HOME/Public
+elif [[ -d $HOME/Общедоступные ]]; then
+  SHARED_DIR=$HOME/Общедоступные
+else
+  echo "no suitable shared dir. exiting"
+  exit 2
+fi
+if [[ ! -d $SANDBOX_DIR ]]; then
+  mkdir -p $SANDBOX_DIR
+fi
+
+# selector
+clear
+if [[ $SANDBOXING_OPTION == "" ]]; then
+  echo -e "what do ya want\n\t1. regular sandbox\n\t2. no inet\n\t3. no sudo\n\t4. no inet and no sudo"
+
+  read x
+else
+  x=$SANDBOXING_OPTION
+fi
+
+case $x in
+"1")
+  EXTRA_SANDBOX_OPTS=
+  ;;
+"2")
+  EXTRA_SANDBOX_OPTS="-pPrivateNetwork=yes"
+  ;;
+"3")
+  EXTRA_SANDBOX_OPTS="-pNoNewPrivileges=yes"
+  ;;
+"4")
+  EXTRA_SANDBOX_OPTS="-pNoNewPrivileges=yes -pPrivateNetwork=yes"
+  ;;
+*)
+  echo "what"
+  sleep 1
+  exit 69
+  ;;
+esac
+if [[ $APP == "" ]]; then
+  APP=/bin/bash
+fi
+USER_ID=$(id -u)
+
+cd $HOME && exec systemd-run --user --same-dir --pty --wait --collect -pUser=$USER_ID -pBindPaths=$SANDBOX_DIR:/var/home/$USER\ $SHARED_DIR:$SHARED_DIR\ /home/$USER/Игры:/home/$USER/Games\ /run/user/$USER_ID:/run/user/$USER_ID -pProtectHome=tmpfs -pProtectSystem=strict $EXTRA_SANDBOX_OPTS $APP
