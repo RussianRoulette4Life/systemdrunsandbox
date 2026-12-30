@@ -50,4 +50,4 @@ if [[ $APP == "" ]]; then
 fi
 USER_ID=$(id -u)
 
-cd $HOME && exec systemd-run --user --same-dir --pty --wait --collect -pUser=$USER_ID -pBindPaths=$SANDBOX_DIR:/var/home/$USER\ $SHARED_DIR:$SHARED_DIR\ /home/$USER/Игры:/home/$USER/Games\ /run/user/$USER_ID:/run/user/$USER_ID -pProtectHome=tmpfs -pProtectSystem=strict $EXTRA_SANDBOX_OPTS $APP
+cd $HOME && exec systemd-run --user --same-dir --pty --wait --collect -pUser=$USER_ID -pBindPaths=$SANDBOX_DIR:/var/home/$USER\ $SHARED_DIR:$SHARED_DIR\ /run/user/$USER_ID:/run/user/$USER_ID -pProtectHome=tmpfs -pProtectSystem=strict $EXTRA_SANDBOX_OPTS $APP
